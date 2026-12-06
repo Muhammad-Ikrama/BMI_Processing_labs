@@ -59,9 +59,9 @@ def run_task_13_3():
     if xray is None:
         raise FileNotFoundError(f"Chest X-Ray not found at {xray_path}")
         
-    # Extract 64x64 ROIs
-    roi_rib = xray[140:204, 80:144]     # Posterior horizontal ribs
-    roi_lung = xray[260:324, 280:344]   # Vascular lung parenchyma
+    # Extract 64x64 ROIs on clean 512x512 PA Chest X-Ray
+    roi_rib = xray[120:184, 110:174]    # Right upper posterior horizontal ribs
+    roi_lung = xray[180:244, 330:394]   # Left mid-zone aerated lung parenchyma
     
     rois = [
         ("Posterior Ribs ROI (Directional Bone)", roi_rib),
@@ -70,6 +70,7 @@ def run_task_13_3():
     
     records = []
     glcm_dict = {}
+    metrics_dict = {}
     
     print(f"{'Anatomical ROI':<38} | {'Angle':<8} | {'Contrast':<9} | {'Homogen.':<9} | {'Correl.':<8}")
     print("-" * 75)
@@ -82,6 +83,7 @@ def run_task_13_3():
         glcm_dict[f"{name}_90"] = P90
         
         anisotropy_ratio = c90 / (c0 + 1e-12)
+        metrics_dict[name] = (c0, c90, anisotropy_ratio)
         
         records.append({
             "Anatomical_ROI": name, "Angle_deg": 0, "Direction": "Horizontal",
@@ -109,37 +111,40 @@ def run_task_13_3():
     # Left: Chest X-ray with ROI bounding boxes
     ax0 = plt.subplot2grid((2, 4), (0, 0), rowspan=2, colspan=2)
     xray_bgr = cv2.cvtColor(xray, cv2.COLOR_GRAY2BGR)
-    cv2.rectangle(xray_bgr, (80, 140), (144, 204), (255, 128, 0), 2)  # Cyan/Orange
-    cv2.rectangle(xray_bgr, (280, 260), (344, 324), (0, 255, 0), 2)  # Green
-    cv2.putText(xray_bgr, "Rib ROI", (70, 135), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 128, 0), 1)
-    cv2.putText(xray_bgr, "Lung ROI", (270, 255), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
+    cv2.rectangle(xray_bgr, (110, 120), (174, 184), (255, 128, 0), 2)  # Rib ROI
+    cv2.rectangle(xray_bgr, (330, 180), (394, 244), (0, 255, 0), 2)    # Lung ROI
+    cv2.putText(xray_bgr, "Rib ROI", (105, 114), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 128, 0), 2)
+    cv2.putText(xray_bgr, "Lung ROI", (325, 174), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 0), 2)
     ax0.imshow(cv2.cvtColor(xray_bgr, cv2.COLOR_BGR2RGB))
-    ax0.set_title("(A) Chest X-Ray with 64x64 ROIs", fontsize=11, fontweight="bold")
+    ax0.set_title("(A) PA Chest X-Ray with 64x64 ROIs", fontsize=11, fontweight="bold")
     ax0.axis("off")
+    
+    rib_c0, rib_c90, rib_rat = metrics_dict["Posterior Ribs ROI (Directional Bone)"]
+    lng_c0, lng_c90, lng_rat = metrics_dict["Lung Parenchyma ROI (Isotropic Tissue)"]
     
     # Right Top: Rib GLCMs (0 deg vs 90 deg)
     ax1 = plt.subplot2grid((2, 4), (0, 2))
     im1 = ax1.imshow(glcm_dict["Posterior Ribs ROI (Directional Bone)_0"], cmap="magma")
-    ax1.set_title("Rib: 0 deg (Horiz)\nContrast = 0.0479", fontsize=10, fontweight="bold")
+    ax1.set_title(f"Rib: 0 deg (Horiz)\nContrast = {rib_c0:.4f}", fontsize=10, fontweight="bold")
     ax1.set_xlabel("j"); ax1.set_ylabel("i")
     plt.colorbar(im1, ax=ax1, fraction=0.046)
     
     ax2 = plt.subplot2grid((2, 4), (0, 3))
     im2 = ax2.imshow(glcm_dict["Posterior Ribs ROI (Directional Bone)_90"], cmap="magma")
-    ax2.set_title("Rib: 90 deg (Vert)\nContrast = 0.5171 (10.8x)", fontsize=10, fontweight="bold")
+    ax2.set_title(f"Rib: 90 deg (Vert)\nContrast = {rib_c90:.4f} ({rib_rat:.2f}x)", fontsize=10, fontweight="bold")
     ax2.set_xlabel("j"); ax2.set_ylabel("i")
     plt.colorbar(im2, ax=ax2, fraction=0.046)
     
     # Right Bottom: Lung GLCMs (0 deg vs 90 deg)
     ax3 = plt.subplot2grid((2, 4), (1, 2))
     im3 = ax3.imshow(glcm_dict["Lung Parenchyma ROI (Isotropic Tissue)_0"], cmap="magma")
-    ax3.set_title("Lung: 0 deg (Horiz)\nContrast = 1.0806", fontsize=10, fontweight="bold")
+    ax3.set_title(f"Lung: 0 deg (Horiz)\nContrast = {lng_c0:.4f}", fontsize=10, fontweight="bold")
     ax3.set_xlabel("j"); ax3.set_ylabel("i")
     plt.colorbar(im3, ax=ax3, fraction=0.046)
     
     ax4 = plt.subplot2grid((2, 4), (1, 3))
     im4 = ax4.imshow(glcm_dict["Lung Parenchyma ROI (Isotropic Tissue)_90"], cmap="magma")
-    ax4.set_title("Lung: 90 deg (Vert)\nContrast = 0.7731 (0.72x)", fontsize=10, fontweight="bold")
+    ax4.set_title(f"Lung: 90 deg (Vert)\nContrast = {lng_c90:.4f} ({lng_rat:.2f}x)", fontsize=10, fontweight="bold")
     ax4.set_xlabel("j"); ax4.set_ylabel("i")
     plt.colorbar(im4, ax=ax4, fraction=0.046)
     

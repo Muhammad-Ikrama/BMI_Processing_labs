@@ -260,7 +260,7 @@ def generate_optimized_report():
     format_run(r_meta, "Arial", 8.5, color_rgb=(71, 85, 105))
     r_qh = p_info.add_run("GitHub Repository — Scan to Access Complete Source Code and Project Files\n")
     format_run(r_qh, "Arial", 9, bold=True, color_rgb=(30, 58, 138))
-    r_url = p_info.add_run("Repository URL: https://github.com/Muhammad-Ikrama/BMI_Processing_labs\n")
+    r_url = p_info.add_run("Repository URL: https://github.com/Muhammad-Ikrama/BMI_Processing_labs/tree/main/Experiment_08\n")
     format_run(r_url, "Arial", 8.5, bold=True, color_rgb=(37, 99, 235))
     r_sub = p_info.add_run("Includes verified MATLAB R2026a and Python 3.14 pipelines, raw DICOM/radiographs, and automated test suite.")
     format_run(r_sub, "Arial", 8.0, italic=True, color_rgb=(100, 116, 139))
@@ -651,7 +651,7 @@ def generate_optimized_report():
         "• Suite 5 (test_05_adaptive_param_sweep_hollow_core): Verified that undersized W=7 yields significantly lower DSC than optimal W=35 due to interior hollow-core artifacts (PASS).\n"
         "• Suite 6 (test_06_multi_otsu_ordering_and_partition): Validated strict threshold ordering T1* < T2* (25 < 84) and full non-overlapping 512x512 image partition (PASS).\n"
         "• Suite 7 (test_07_cross_platform_parity): Proved 100% threshold parity between MATLAB R2026a and Python 3.14 implementations (PASS).\n"
-        "• Suite 8 (test_08_qr_code_decodability): Decoded and verified GitHub QR code to official repository URL (https://github.com/Muhammad-Ikrama/BMI_Processing_labs) (PASS).\n"
+        "• Suite 8 (test_08_qr_code_decodability): Decoded and verified GitHub QR code to official repository URL (https://github.com/Muhammad-Ikrama/BMI_Processing_labs/tree/main/Experiment_08) (PASS).\n"
         "• Suite 9 (test_09_deliverables_completeness): Confirmed existence and integrity of all 12 CSV tables, 10 figures, and terminal execution screenshots (PASS)."
     )
 

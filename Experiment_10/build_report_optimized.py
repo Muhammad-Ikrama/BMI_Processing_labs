@@ -193,7 +193,7 @@ def generate_optimized_report():
         ("Instructor:", "Engr. Rana Talha Khalid (Lab Engineer)"),
         ("Department:", "Department of Biomedical Engineering, RCET"),
         ("Institution:", "Riphah International University, Lahore, Pakistan"),
-        ("Repository:", "https://github.com/Muhammad-Ikrama/BMI_Processing_labs")
+        ("Repository:", "https://github.com/Muhammad-Ikrama/BMI_Processing_labs/tree/main/Experiment_10")
     ]
     for lbl, val in meta_lines:
         p_meta = c_left.add_paragraph()

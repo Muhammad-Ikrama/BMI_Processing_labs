@@ -234,7 +234,7 @@ def generate_optimized_report():
     p_info.paragraph_format.space_after = Pt(1)
     r_qh = p_info.add_run("GitHub Repository — Scan to Access Complete Source Code and Project Files\n")
     format_run(r_qh, "Arial", 9.5, bold=True, color_rgb=(30, 58, 138))
-    r_url = p_info.add_run("Repository URL: https://github.com/Muhammad-Ikrama/BMI_Processing_labs\n")
+    r_url = p_info.add_run("Repository URL: https://github.com/Muhammad-Ikrama/BMI_Processing_labs/tree/main/Experiment_04\n")
     format_run(r_url, "Arial", 8.5, bold=True, color_rgb=(37, 99, 235))
     r_sub = p_info.add_run("Includes verified MATLAB R2026a and Python 3.14 pipelines, raw DICOM/radiographs, and automated test suite.")
     format_run(r_sub, "Arial", 8, italic=True, color_rgb=(100, 116, 139))

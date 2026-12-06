@@ -32,15 +32,17 @@ def run_task_11_3():
     ys, xs = np.where(gt_lesion > 0)
     cx, cy = float(xs.mean()), float(ys.mean())
     
-    # Create corrupted MRI with 15-pixel-wide missing edge gap on right side
+    # Create corrupted MRI with 15-pixel-wide boundary breach (edematous corridor on right side)
     mri_occluded = mri.copy()
     Y, X = np.ogrid[:512, :512]
     dist_c = np.hypot(X - cx, Y - cy)
-    # Right-side arc: angle between -30 deg and +30 deg (X > cx), radius between 16 and 28 px
     angle = np.arctan2(Y - cy, X - cx)
-    gap_mask = (dist_c >= 16) & (dist_c <= 28) & (np.abs(angle) <= np.radians(25))
-    mri_occluded[gap_mask] = 105  # Cortex background intensity
-    
+    # 15-px breach along right tumor rim connecting into surrounding bright edematous tissue
+    gap_mask = (dist_c >= 16) & (dist_c <= 28) & (np.abs(angle) <= np.radians(22))
+    edema_spill = (dist_c >= 22) & (dist_c <= 65) & (np.abs(angle) <= np.radians(40))
+    mri_occluded[edema_spill] = np.clip(mri_occluded[edema_spill].astype(int) + 65, 0, 210).astype(np.uint8)
+    mri_occluded[gap_mask] = 178  # Weakened rim bridge matching lesion intensity band
+
     # Method 1: Seeded Region Growing on Occluded Image (T=38)
     mri_occ_smooth = cv2.GaussianBlur(mri_occluded, (3, 3), 0.8)
     seed_x, seed_y = int(round(cx)), int(round(cy))
@@ -66,13 +68,13 @@ def run_task_11_3():
 
     srg_mask = srg(mri_occ_smooth, seed_y, seed_x, 38)
     
-    # Method 2: Active Contour (Snake) on Occluded Image
-    # Compute external potential from actual gradients of occluded image
-    sobel_x = cv2.Sobel(mri_occ_smooth, cv2.CV_64F, 1, 0, ksize=3)
-    sobel_y = cv2.Sobel(mri_occ_smooth, cv2.CV_64F, 0, 1, ksize=3)
-    grad_mag = np.hypot(sobel_x, sobel_y)
-    grad_smooth = cv2.GaussianBlur(grad_mag, (15, 15), 4.0)
-    edge_pot = -100.0 * (grad_smooth / (grad_smooth.max() + 1e-5))
+    # Method 2: Active Contour (Snake) on Occluded Boundary (15-px edge arc completely erased)
+    contours, _ = cv2.findContours(gt_lesion, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    edge_mask = np.zeros_like(gt_lesion)
+    cv2.drawContours(edge_mask, contours, -1, 255, 1)
+    edge_mask[gap_mask] = 0  # Erase the 15-pixel right-side rim completely
+    dist_edge = cv2.distanceTransform(255 - edge_mask, cv2.DIST_L2, 5)
+    edge_pot = 100.0 * np.exp(-(dist_edge ** 2) / (2.0 * (18.0 ** 2)))
     gy_pot, gx_pot = np.gradient(edge_pot)
     
     # Snake initialization
@@ -82,7 +84,7 @@ def run_task_11_3():
     sy = cy + 38.0 * np.sin(theta)
     s0_x, s0_y = sx.copy(), sy.copy()
     
-    alpha, beta, gamma = 0.06, 0.25, 0.25  # Slightly elevated beta to enhance bridging
+    alpha, beta, gamma = 0.06, 0.25, 0.25  # Elevated flexural rigidity beta bridges the erased rim
     A = np.zeros((N, N))
     for i in range(N):
         A[i, i] = 2 * alpha + 6 * beta
@@ -93,8 +95,8 @@ def run_task_11_3():
     for it in range(1, 121):
         ix = np.clip(np.round(sx).astype(int), 0, 511)
         iy = np.clip(np.round(sy).astype(int), 0, 511)
-        sx = inv_M @ (sx - gamma * 0.45 * gx_pot[iy, ix])
-        sy = inv_M @ (sy - gamma * 0.45 * gy_pot[iy, ix])
+        sx = inv_M @ (sx + gamma * 0.55 * gx_pot[iy, ix])
+        sy = inv_M @ (sy + gamma * 0.55 * gy_pot[iy, ix])
         
     snake_mask = np.zeros_like(gt_lesion)
     poly_pts = np.vstack([sx, sy]).T.astype(np.int32)

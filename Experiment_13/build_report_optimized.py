@@ -261,7 +261,7 @@ def generate_optimized_report():
     format_run(r_repo_title, "Arial", 9.5, bold=True, color_rgb=(15, 45, 95))
     r_repo_desc = p_qr_txt.add_run("Scan the QR code to access the complete verified repository containing reproducible Python 3.14.4 scripts, MATLAB R2026a implementations, high-resolution GLCM heatmaps, parametric texture maps, and automated 9-tier test suites.\n")
     format_run(r_repo_desc, "Arial", 8.0, color_rgb=(51, 65, 85))
-    r_url = p_qr_txt.add_run("Repository URL: https://github.com/Muhammad-Ikrama/BMI_Processing_labs.git")
+    r_url = p_qr_txt.add_run("Repository URL: https://github.com/Muhammad-Ikrama/BMI_Processing_labs/tree/main/Experiment_13")
     format_run(r_url, "Arial", 8.0, bold=True, color_rgb=(37, 99, 235))
 
     add_p("", space_before=1, space_after=2)

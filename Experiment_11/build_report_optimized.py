@@ -253,7 +253,7 @@ def generate_optimized_report():
     p_info.paragraph_format.space_after = Pt(1)
     r_gh_title = p_info.add_run("VERIFIED COURSE GITHUB REPOSITORY — EXPERIMENT NO. 11\n")
     format_run(r_gh_title, "Arial", 9.0, bold=True, color_rgb=(15, 45, 95))
-    r_gh_url = p_info.add_run("URL: https://github.com/Muhammad-Ikrama/BMI_Processing_labs\n")
+    r_gh_url = p_info.add_run("URL: https://github.com/Muhammad-Ikrama/BMI_Processing_labs/tree/main/Experiment_11\n")
     format_run(r_gh_url, "Consolas", 8.0, color_rgb=(30, 75, 140))
     r_gh_desc = p_info.add_run("Scan this QR code with any mobile device or camera to inspect genuine, dual-language MATLAB and Python source code, high-resolution clinical plots, 9-tier automated test verification logs, and raw numerical data tables.")
     format_run(r_gh_desc, "Arial", 8.0, color_rgb=(70, 80, 95))

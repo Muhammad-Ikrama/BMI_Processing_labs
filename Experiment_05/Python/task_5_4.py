@@ -78,7 +78,7 @@ def run_task_5_4():
     print(" - Ratio > 4.0 or excessive Thigh causes severe contour dropouts in low-contrast lesions.")
 
     # Visualization: 2x3 Grid
-    fig, axes = plt.subplots(2, 3, figsize=(16, 11), dpi=300)
+    fig, axes = plt.subplots(2, 3, figsize=(16, 12), dpi=300)
 
     # Row 1: Sweep A (Varying T_high)
     for col in range(3):
@@ -86,7 +86,7 @@ def run_task_5_4():
         ax = axes[0, col]
         ax.imshow(edge_maps[col], cmap="gray")
         ax.set_title(f"{res['label']}\nEdges: {res['count']:,} | Density: {res['density']:.2f}% (Ratio: {res['ratio']:.1f})",
-                     fontsize=10, fontweight="bold", pad=8)
+                     fontsize=9.5, fontweight="bold", pad=10)
         ax.axis("off")
 
     # Row 2: Sweep B (Varying T_low)
@@ -95,12 +95,12 @@ def run_task_5_4():
         ax = axes[1, col]
         ax.imshow(edge_maps[3 + col], cmap="gray")
         ax.set_title(f"{res['label']}\nEdges: {res['count']:,} | Density: {res['density']:.2f}% (Ratio: {res['ratio']:.1f})",
-                     fontsize=10, fontweight="bold", pad=8)
+                     fontsize=9.5, fontweight="bold", pad=10)
         ax.axis("off")
 
     plt.suptitle("Task 5.4: Canny Hysteresis Dual-Threshold Sensitivity Analysis\nBalancing Boundary Continuity vs. Spurious Noise Breakthrough in Clinical Scans",
-                 fontsize=14, fontweight="bold", y=0.98)
-    plt.tight_layout(rect=[0, 0.03, 1, 0.95])
+                 fontsize=13.5, fontweight="bold", y=0.98)
+    plt.subplots_adjust(top=0.87, bottom=0.03, left=0.02, right=0.98, hspace=0.30, wspace=0.08)
 
     fig_dir = os.path.join(exp_dir, "Figures")
     os.makedirs(fig_dir, exist_ok=True)

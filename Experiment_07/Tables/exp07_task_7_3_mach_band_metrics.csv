@@ -1,4 +1,4 @@
 Condition,Max_Edge_Slope,Overshoot_Peak,Undershoot_Trough,Mach_Band_Halo_Width_Px,Halo_Compliance
-Original Scan,13.0,0.0,11.0,0.0,Pass (<= 2.0 px)
-Unsharp Masking (k=1.0),23.63,0.0,15.66,0.0,Pass (<= 2.0 px)
-Over-Boosted (k=3.0),44.89,0.0,24.97,0.0,Pass (<= 2.0 px)
+Original Scan,19.0,27.03,3.85,5.0,"FAIL (> 2.0 px, Broad Halo)"
+Unsharp Masking (k=1.0),27.2,43.48,6.64,5.0,"FAIL (> 2.0 px, Broad Halo)"
+Over-Boosted (k=3.0),43.6,76.38,12.23,5.0,"FAIL (> 2.0 px, Broad Halo)"
